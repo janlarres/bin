@@ -70,7 +70,7 @@ FLAVOR_FILES = [
     "LICENSE",
     "LICENSE-tmtheme",
 ]
-PLUGIN_FILES = ["main.lua", "init.lua", "README.md", "LICENSE"]
+PLUGIN_FILES = ["README.md", "LICENSE"]
 
 
 logging.basicConfig(format="%(message)s", level=logging.INFO)
@@ -84,7 +84,7 @@ class Package:
     commit: str | None = None
 
     def name(self) -> str:
-        name = self.path if self.path else self.url.split("/")[-1]
+        name = self.path or self.url.split("/")[-1]
         if not name.endswith(".yazi"):
             name += ".yazi"
         return name
@@ -175,6 +175,10 @@ def install_package(package: Package, skip_installed: bool) -> None:
     for file in files:
         if Path(source_path, file).exists():
             shutil.copy(source_path / file, target_path)
+    if not is_flavor:
+        for file in source_path.iterdir():
+            if file.suffix == ".lua":
+                shutil.copy(file, target_path)
 
     git_ignore = target_path / ".gitignore"
     git_ignore.write_text("*\n")
